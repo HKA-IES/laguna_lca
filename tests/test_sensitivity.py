@@ -9,10 +9,10 @@ import numpy as np
 import bw2calc as bc
 
 # import your own module
-from laguna import (uncertainty_apportioning, local_sensitivity_analysis, activity_string, SobolSaltelliMethod,
-                        SobolLi2016Method, FASTMethod, RBDFASTMethod, PAWNMethod, DeltaMomentIndependentMethod,
-                        SpearmanRankCorrelationMethod, GradientBoostingMethod, RegressionMethod,
-                        aggregate_uncertainty_apportioning_results)
+from laguna import (uncertainty_apportioning, local_sensitivity_analysis, get_activity_string, SobolSaltelliMethod,
+                    SobolLi2016Method, FASTMethod, RBDFASTMethod, PAWNMethod, DeltaMomentIndependentMethod,
+                    SpearmanRankCorrelationMethod, GradientBoostingMethod, RegressionMethod,
+                    aggregate_uncertainty_apportioning_results)
 from setup_bw_project import setup_brightway, imported_activities
 
 class TestSensitivity:
@@ -32,8 +32,8 @@ class TestSensitivity:
                                             impact_categories,
                                             SobolSaltelliMethod(N=2))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -61,8 +61,8 @@ class TestSensitivity:
                                             impact_categories,
                                             FASTMethod(N=5, M=1))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -88,8 +88,8 @@ class TestSensitivity:
                                             impact_categories,
                                             RBDFASTMethod(N=30, M=5))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -113,8 +113,8 @@ class TestSensitivity:
                                             impact_categories,
                                             PAWNMethod(N=20))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -139,8 +139,8 @@ class TestSensitivity:
                                             impact_categories,
                                             DeltaMomentIndependentMethod(N=20))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -166,8 +166,8 @@ class TestSensitivity:
                                             SobolLi2016Method(N=25,
                                                               n_bins=5))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -191,8 +191,8 @@ class TestSensitivity:
                                             impact_categories,
                                             SpearmanRankCorrelationMethod(N=25))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -216,8 +216,8 @@ class TestSensitivity:
                                                              impact_categories,
                                                              GradientBoostingMethod(N=25))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -244,8 +244,8 @@ class TestSensitivity:
                                                              impact_categories,
                                                              RegressionMethod(N=25))
 
-        expected_activities = [activity_string(act) for act in activities]
-        expected_activities += [f"{activity_string(act_a)} - {activity_string(act_b)}"
+        expected_activities = [get_activity_string(act) for act in activities]
+        expected_activities += [f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
                                 for act_a, act_b in itertools.combinations(activities, 2)]
         assert set(df_ua["activity"]) == set(expected_activities)
         assert set(df_ua["impact_category"]) == set([str(ic) for ic in impact_categories])
@@ -295,7 +295,7 @@ class TestSensitivity:
                                                 parameters)
 
         # Check format
-        assert set(results.keys()) == set([activity_string(act) for act in activities])
+        assert set(results.keys()) == set([get_activity_string(act) for act in activities])
         for act_results in results.values():
             assert set(act_results.keys()) == set(impact_categories)
             for ic_results in act_results.values():
@@ -304,23 +304,23 @@ class TestSensitivity:
                     assert set(param_results.keys()) == {"sensitivity", "elasticity"}
 
         # Sensitivity and elasticity differ
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
-                results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
+                results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"])
 
         # Different values for different activities
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
-                results[activity_string(activities[1])][impact_categories[0]][parameters[0]]["sensitivity"])
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
-                results[activity_string(activities[1])][impact_categories[0]][parameters[0]]["elasticity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
+                results[get_activity_string(activities[1])][impact_categories[0]][parameters[0]]["sensitivity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
+                results[get_activity_string(activities[1])][impact_categories[0]][parameters[0]]["elasticity"])
 
         # Different values for different impact categories
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
-                results[activity_string(activities[0])][impact_categories[1]][parameters[0]]["sensitivity"])
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
-                results[activity_string(activities[0])][impact_categories[1]][parameters[0]]["elasticity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
+                results[get_activity_string(activities[0])][impact_categories[1]][parameters[0]]["sensitivity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
+                results[get_activity_string(activities[0])][impact_categories[1]][parameters[0]]["elasticity"])
 
         # Different values for different parameters
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
-                results[activity_string(activities[0])][impact_categories[0]][parameters[1]]["sensitivity"])
-        assert (results[activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
-                results[activity_string(activities[0])][impact_categories[0]][parameters[1]]["elasticity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["sensitivity"] !=
+                results[get_activity_string(activities[0])][impact_categories[0]][parameters[1]]["sensitivity"])
+        assert (results[get_activity_string(activities[0])][impact_categories[0]][parameters[0]]["elasticity"] !=
+                results[get_activity_string(activities[0])][impact_categories[0]][parameters[1]]["elasticity"])

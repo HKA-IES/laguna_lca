@@ -13,7 +13,7 @@ import stats_arrays
 
 # import your own module
 from .compute import calculate_scores
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 
 
 # TODO: support providing arrays of parameters (for use with Saltelli sampling, for example)
@@ -92,8 +92,8 @@ def run_monte_carlo(activities: List[bd.backends.proxies.Activity],
             _print_monte_carlo_progress(i, n_iterations, elapsed, remaining)
 
     # Separate background activities from target activities
-    activities_rows_idx = df_scores["activity"].isin([activity_string(act) for act in activities])
-    background_activities_rows_idx = df_scores["activity"].isin([activity_string(act) for act in background_activities])
+    activities_rows_idx = df_scores["activity"].isin([get_activity_string(act) for act in activities])
+    background_activities_rows_idx = df_scores["activity"].isin([get_activity_string(act) for act in background_activities])
 
     df_scores_background = df_scores.iloc[background_activities_rows_idx].copy()
     df_scores = df_scores.iloc[activities_rows_idx].copy()

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 # import built-in module
-from typing import List
+from typing import List, Tuple
 
 # import third-party modules
 from bw2data.backends import ExchangeDataset, Exchange
@@ -10,8 +10,9 @@ import pandas as pd
 from bw2data.parameters import ProjectParameter
 
 # import your own module
-from .types import activity_string, ImpactCategoryTuple
 
+# ImpactCategoryTuple: ("database", "method", "impact_category", "metric")
+ImpactCategoryTuple = Tuple[str, str, str, str]
 
 def get_parameter(name: str) -> ProjectParameter:
     """
@@ -81,14 +82,14 @@ def get_all_exchanges(database: str = "foreground") -> pd.DataFrame:
                 amount_parameter_name = f"exc_{exc.id}_amount"
                 amount_parameter = get_parameter(amount_parameter_name)
                 exchanges_list.append({"id": exc.id,
-                                       "input": activity_string(exc.input),
-                                       "output": activity_string(exc.output),
+                                       "input": get_activity_string(exc.input),
+                                       "output": get_activity_string(exc.output),
                                        "amount": amount_parameter.amount,
                                        "formula": amount_parameter.formula})
             except ValueError:
                 exchanges_list.append({"id": exc.id,
-                                       "input": activity_string(exc.input),
-                                       "output": activity_string(exc.output),
+                                       "input": get_activity_string(exc.input),
+                                       "output": get_activity_string(exc.output),
                                        "amount": exc.amount,
                                        "formula": ""})
     exchanges_df = pd.DataFrame(exchanges_list)
@@ -128,3 +129,29 @@ def get_impact_categories(method: str) -> List[ImpactCategoryTuple]:
         if ic[1] == method:
             impact_categories.append(ic)
     return impact_categories
+
+def get_activity_string(activity: bd.backends.proxies.Activity) -> str:
+    """
+    Get a string representation of a given activity. Format:
+    "(name, product, location, database)"
+
+    Parameters
+    ----------
+    activity: bd.backends.proxies.Activity
+        Target activity.
+
+    Returns
+    -------
+    activity_string: str
+        Activity string.
+    """
+    try:
+        product = activity["reference product"]
+    except KeyError:
+        product = None
+    try:
+        location = activity["location"]
+    except KeyError:
+        location = None
+    act_tuple = (activity["name"], product, location, activity["database"])
+    return str(act_tuple)

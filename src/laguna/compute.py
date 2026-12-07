@@ -11,7 +11,7 @@ import stats_arrays
 import pandas as pd
 
 # import your own module
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 
 
 def calculate_scores(activities: List[bd.backends.proxies.Activity],
@@ -106,7 +106,7 @@ def calculate_scores(activities: List[bd.backends.proxies.Activity],
     scores = []
     for act in activities:
         for ic in impact_categories:
-            scores.append({"activity": activity_string(act),
+            scores.append({"activity": get_activity_string(act),
                            "impact_category": str(ic),
                            "value": lca_scores[ic, str(act.id)]})
     df_scores = pd.DataFrame(scores)

@@ -29,7 +29,7 @@ from sklearn.linear_model import LinearRegression
 
 # import your own module
 from .compute import calculate_scores
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 from .monte_carlo import run_monte_carlo, discernibility_analysis
 
 @dataclass
@@ -243,7 +243,7 @@ def uncertainty_apportioning(activities: List[bd.backends.proxies.Activity],
 
     if include_background:
         for bact in background_activities:
-            bact_str = activity_string(bact)
+            bact_str = get_activity_string(bact)
             salib_problem["names"].append(bact_str)
             salib_problem["num_vars"] += 1
             salib_problem["bounds"].append(None)
@@ -259,9 +259,9 @@ def uncertainty_apportioning(activities: List[bd.backends.proxies.Activity],
     ua_results = []
     for act_a, act_b in combinations_with_replacement(activities, 2):
         if act_a == act_b:
-            act_str = activity_string(act_a)
+            act_str = get_activity_string(act_a)
         else:
-            act_str = f"{activity_string(act_a)} - {activity_string(act_b)}"
+            act_str = f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
 
         for ic in impact_categories:
             ic_str = str(ic)
@@ -270,8 +270,8 @@ def uncertainty_apportioning(activities: List[bd.backends.proxies.Activity],
                 criteria = (df_scores["activity"] == act_str) & (df_scores["impact_category"] == ic_str)
                 salib_Y = np.array(df_scores[criteria]["values"].values[0]).flatten()
             else:
-                criteria_a = (df_scores["activity"] == activity_string(act_a)) & (df_scores["impact_category"] == ic_str)
-                criteria_b = (df_scores["activity"] == activity_string(act_b)) & (
+                criteria_a = (df_scores["activity"] == get_activity_string(act_a)) & (df_scores["impact_category"] == ic_str)
+                criteria_b = (df_scores["activity"] == get_activity_string(act_b)) & (
                             df_scores["impact_category"] == ic_str)
                 salib_Y = np.array(df_scores[criteria_a]["values"].values[0]).flatten() - np.array(df_scores[criteria_b]["values"].values[0]).flatten()
 
@@ -280,7 +280,7 @@ def uncertainty_apportioning(activities: List[bd.backends.proxies.Activity],
             salib_param_values_extended = salib_param_values
             if include_background:
                 for bact in background_activities:
-                    bact_str = activity_string(bact)
+                    bact_str = get_activity_string(bact)
                     criteria = (df_scores["activity"] == bact_str) & (df_scores["impact_category"] == ic_str)
 
                     salib_param_values_extended = np.hstack([salib_param_values_extended,
@@ -467,15 +467,15 @@ def aggregate_uncertainty_apportioning_results(ua: pd.DataFrame, scores: pd.Data
 
     discernibility = discernibility_analysis(scores)
     discernibility = discernibility[
-        (discernibility["activity_A"] == activity_string(act_a)) &
-        (discernibility["activity_B"] == activity_string(act_b))]
+        (discernibility["activity_A"] == get_activity_string(act_a)) &
+        (discernibility["activity_B"] == get_activity_string(act_b))]
     discernibility.drop(columns=["activity_A", "activity_B"], inplace=True)
 
-    target_act_str = f"{activity_string(act_a)} - {activity_string(act_b)}"
+    target_act_str = f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
     if target_act_str not in list(ua["activity"].unique()):
-        target_act_str = f"{activity_string(act_b)} - {activity_string(act_a)}"
+        target_act_str = f"{get_activity_string(act_b)} - {get_activity_string(act_a)}"
         if target_act_str not in list(ua["activity"].unique()):
-            raise ValueError(f"Cannot find difference between {activity_string(act_a)} and {activity_string(act_b)} "
+            raise ValueError(f"Cannot find difference between {get_activity_string(act_a)} and {get_activity_string(act_b)} "
                              f"in ua.")
 
     ua_target = ua[ua["activity"] == target_act_str]
@@ -598,9 +598,9 @@ def local_sensitivity_analysis(activities: List[bd.backends.proxies.Activity],
 
     results = {}
     for act in activities:
-        results[activity_string(act)] = {}
+        results[get_activity_string(act)] = {}
         for ic in impact_categories:
-            results[activity_string(act)][ic] = {}
+            results[get_activity_string(act)][ic] = {}
 
     for param in parameters:
         if not param in list(df_parameters_nominal["parameter"]):
@@ -617,15 +617,15 @@ def local_sensitivity_analysis(activities: List[bd.backends.proxies.Activity],
 
         for act in activities:
             for ic in impact_categories:
-                criteria = (df_scores_nominal["activity"] == activity_string(act)) & (df_scores_nominal["impact_category"] == str(ic))
+                criteria = (df_scores_nominal["activity"] == get_activity_string(act)) & (df_scores_nominal["impact_category"] == str(ic))
                 score_nominal = df_scores_nominal[criteria]["value"].values[0]
-                criteria = (df_scores_perturbed["activity"] == activity_string(act)) & (
+                criteria = (df_scores_perturbed["activity"] == get_activity_string(act)) & (
                             df_scores_perturbed["impact_category"] == str(ic))
                 score_perturbed = df_scores_perturbed[criteria]["value"].values[0]
                 sensitivity = ((score_perturbed - score_nominal)
                                / (param_perturbed - param_nominal))
                 elasticity = (param_nominal / score_nominal) * sensitivity
-                results[activity_string(act)][ic][param] = {"sensitivity": sensitivity,
+                results[get_activity_string(act)][ic][param] = {"sensitivity": sensitivity,
                                                       "elasticity": elasticity}
 
     return results
