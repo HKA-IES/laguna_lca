@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 # import built-in module
+from typing import List
 
 # import third-party modules
 from bw2data.backends import ExchangeDataset, Exchange
@@ -9,7 +10,7 @@ import pandas as pd
 from bw2data.parameters import ProjectParameter
 
 # import your own module
-from .types import activity_string
+from .types import activity_string, ImpactCategoryTuple
 
 
 def get_parameter(name: str) -> ProjectParameter:
@@ -93,3 +94,10 @@ def get_all_exchanges(database: str = "foreground") -> pd.DataFrame:
                                        "formula": ""})
     exchanges_df = pd.DataFrame(exchanges_list)
     return exchanges_df
+
+def get_impact_categories(method: str) -> List[ImpactCategoryTuple]:
+    impact_categories = []
+    for ic in bd.methods:
+        if ic[1] == method:
+            impact_categories.append(ic)
+    return impact_categories
