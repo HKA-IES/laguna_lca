@@ -10,4 +10,4 @@ from .sensitivity import (local_sensitivity_analysis, uncertainty_apportioning,
                           FASTMethod, RBDFASTMethod, PAWNMethod, DeltaMomentIndependentMethod,
                           SpearmanRankCorrelationMethod, GradientBoostingMethod, RegressionMethod)
 from .compute import calculate_scores
-from .utils import get_exchange, get_all_exchanges, get_parameter, get_impact_categories
+from .utils import get_exchange, get_all_exchanges, get_parameter, get_impact_categories, get_impact_methods

@@ -6,7 +6,8 @@
 import pytest
 
 # import your own module
-from laguna import get_parameter, get_exchange, get_all_exchanges, get_impact_categories
+from laguna import (get_parameter, get_exchange, get_all_exchanges, get_impact_methods,
+                    get_impact_categories)
 from setup_bw_project import setup_brightway, imported_activities
 
 class TestUtils:
@@ -40,6 +41,10 @@ class TestUtils:
 
         assert len(all_exchanges) == (5 + 1) + (4 + 1)
         assert set(all_exchanges.columns) == {"id", "input", "output", "amount", "formula"}
+
+    def test_get_impact_methods(self):
+        impact_methods = get_impact_methods()
+        assert len(impact_methods) == 46
 
     def test_get_impact_categories(self):
         expected_impact_categories = [('ecoinvent-3.12', 'EF v3.1', 'acidification', 'accumulated exceedance (AE)'),

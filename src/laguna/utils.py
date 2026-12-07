@@ -49,7 +49,6 @@ def get_exchange(id_: int) -> Exchange:
     exchange: Exchange
         Exchange.
     """
-    # TODO: Implement search by parent and child node?
     qs = ExchangeDataset.select().where(ExchangeDataset.id == id_)
 
     candidates = [Exchange(obj) for obj in qs]
@@ -95,7 +94,35 @@ def get_all_exchanges(database: str = "foreground") -> pd.DataFrame:
     exchanges_df = pd.DataFrame(exchanges_list)
     return exchanges_df
 
+def get_impact_methods() -> List[str]:
+    """
+    Get all impact methods.
+
+    Returns
+    -------
+    impact_methods: List[str]
+        List of impact methods.
+    """
+    impact_methods = []
+    for ic in bd.methods:
+        if ic[1] not in impact_methods:
+            impact_methods.append(ic[1])
+    return impact_methods
+
 def get_impact_categories(method: str) -> List[ImpactCategoryTuple]:
+    """
+    Get all impact categories for a given method.
+
+    Parameters
+    ----------
+    method: str
+        Name of the method.
+
+    Returns
+    -------
+    impact_categories: List[ImpactCategoryTuple]
+        List of all impact categories.
+    """
     impact_categories = []
     for ic in bd.methods:
         if ic[1] == method:
