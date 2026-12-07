@@ -295,7 +295,15 @@ class TestSensitivity:
                                                 parameters)
 
         # Check format
-        assert set(results.keys()) == set([get_activity_string(act) for act in activities])
+        expected_keys = []
+        for act_a, act_b in itertools.combinations_with_replacement(activities, 2):
+            if act_a == act_b:
+                act_str = get_activity_string(act_a)
+            else:
+                act_str = f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
+            expected_keys.append(act_str)
+
+        assert set(results.keys()) == set(expected_keys)
         for act_results in results.values():
             assert set(act_results.keys()) == set(impact_categories)
             for ic_results in act_results.values():

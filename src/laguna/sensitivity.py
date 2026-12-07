@@ -22,7 +22,6 @@ from SALib.analyze import rbd_fast as salib_analyze_rbd_fast
 from SALib.analyze import pawn as salib_analyze_pawn
 from SALib.analyze import delta as salib_analyze_delta
 import scipy.stats as sp_stats
-from scipy.special import softmax
 from xgboost import XGBRegressor
 import shap
 from sklearn.linear_model import LinearRegression
@@ -463,6 +462,22 @@ def aggregate_uncertainty_apportioning_results(ua: pd.DataFrame, scores: pd.Data
     """
     Calculate aggregated ranks for the uncertainty apportioning between two activities. Aggregation is based on the
     discernibility for each impact category.
+
+    Parameters
+    ----------
+    ua: pd.DataFrame
+        Results from uncertainty_apportioning().
+    scores: pd.DataFrame
+        Scores from uncertainty_apportioning(), used to calculate discernibility.
+    act_a: bd.backends.proxies.Activity
+        Activity A
+    act_b: bd.backends.proxies.Activity
+        Activity B
+
+    Returns
+    -------
+    aggregated_results: pd.DataFrame
+        Aggregated results based on discernibility.
     """
 
     discernibility = discernibility_analysis(scores)
@@ -506,7 +521,6 @@ def _get_salib_problem(project_parameters: List[ProjectParameter]) -> Dict:
     }
 
     for p in project_parameters:
-        # TODO: Verify proper conversion.
         p_uncertainty = p.data["uncertainty"]
         if p_uncertainty["uncertainty_type"] == stats_arrays.UniformUncertainty.id:
             salib_problem['dists'].append("unif")
@@ -525,7 +539,6 @@ def _get_salib_problem(project_parameters: List[ProjectParameter]) -> Dict:
                 salib_problem['dists'].append("norm")
                 salib_problem['bounds'].append([p_uncertainty["loc"][0], p_uncertainty["scale"][0]])
         elif p_uncertainty["uncertainty_type"] == stats_arrays.LognormalUncertainty.id:
-            # TODO: Check that these are the proper df_parameters
             salib_problem['dists'].append("lognorm")
             salib_problem['bounds'].append([p_uncertainty["loc"][0], p_uncertainty["scale"][0]])
         elif p_uncertainty["uncertainty_type"] == stats_arrays.WeibullUncertainty.id:
@@ -584,11 +597,8 @@ def local_sensitivity_analysis(activities: List[bd.backends.proxies.Activity],
     Returns
     -------
     results: Dict
-        TODO: Finish doc here.
+        Results as dictionary with format results[activity][impact_category][parameter].
     """
-
-    # TODO: Handle differences between activities (as in uncertainty_apportioning)
-
     # First compute nominal scores
     df_scores_nominal, df_parameters_nominal = calculate_scores(activities,
                                   impact_categories,
@@ -597,10 +607,15 @@ def local_sensitivity_analysis(activities: List[bd.backends.proxies.Activity],
                                   use_parameters_distributions=False,)
 
     results = {}
-    for act in activities:
-        results[get_activity_string(act)] = {}
+    for act_a, act_b in combinations_with_replacement(activities, 2):
+        if act_a == act_b:
+            act_str = get_activity_string(act_a)
+        else:
+            act_str = f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
+
+        results[act_str] = {}
         for ic in impact_categories:
-            results[get_activity_string(act)][ic] = {}
+            results[act_str][ic] = {}
 
     for param in parameters:
         if not param in list(df_parameters_nominal["parameter"]):
@@ -615,23 +630,41 @@ def local_sensitivity_analysis(activities: List[bd.backends.proxies.Activity],
                                                 use_exchange_distributions=False,
                                                 use_parameters_distributions=False,)
 
-        for act in activities:
+        for act_a, act_b in combinations_with_replacement(activities, 2):
+            if act_a == act_b:
+                act_str = get_activity_string(act_a)
+            else:
+                act_str = f"{get_activity_string(act_a)} - {get_activity_string(act_b)}"
+
             for ic in impact_categories:
-                criteria = (df_scores_nominal["activity"] == get_activity_string(act)) & (df_scores_nominal["impact_category"] == str(ic))
-                score_nominal = df_scores_nominal[criteria]["value"].values[0]
-                criteria = (df_scores_perturbed["activity"] == get_activity_string(act)) & (
-                            df_scores_perturbed["impact_category"] == str(ic))
-                score_perturbed = df_scores_perturbed[criteria]["value"].values[0]
+                ic_str = str(ic)
+
+                if act_a == act_b:
+                    criteria_nominal = (df_scores_nominal["activity"] == act_str) & (df_scores_nominal["impact_category"] == ic_str)
+                    score_nominal = df_scores_nominal[criteria_nominal]["value"].values[0]
+                    criteria_perturbed = (df_scores_perturbed["activity"] == act_str) & (
+                            df_scores_perturbed["impact_category"] == ic_str)
+                    score_perturbed = df_scores_perturbed[criteria_perturbed]["value"].values[0]
+                else:
+                    criteria_nominal_a = (df_scores_nominal["activity"] == get_activity_string(act_a)) & (
+                                df_scores_nominal["impact_category"] == ic_str)
+                    criteria_nominal_b = (df_scores_nominal["activity"] == get_activity_string(act_b)) & (
+                            df_scores_nominal["impact_category"] == ic_str)
+                    score_nominal = (df_scores_nominal[criteria_nominal_a]["value"].values[0] -
+                                     df_scores_nominal[criteria_nominal_b]["value"].values[0])
+                    criteria_perturbed_a = (df_scores_perturbed["activity"] == get_activity_string(act_a)) & (
+                            df_scores_perturbed["impact_category"] == ic_str)
+                    criteria_perturbed_b = (df_scores_perturbed["activity"] == get_activity_string(act_b)) & (
+                            df_scores_perturbed["impact_category"] == ic_str)
+                    score_perturbed = (df_scores_perturbed[criteria_perturbed_a]["value"].values[0] -
+                                       df_scores_perturbed[criteria_perturbed_b]["value"].values[0])
                 sensitivity = ((score_perturbed - score_nominal)
                                / (param_perturbed - param_nominal))
                 elasticity = (param_nominal / score_nominal) * sensitivity
-                results[get_activity_string(act)][ic][param] = {"sensitivity": sensitivity,
-                                                      "elasticity": elasticity}
+                results[act_str][ic][param] = {"sensitivity": sensitivity,
+                                               "elasticity": elasticity}
 
     return results
-
-def discrete_sensitivity_analysis():
-    raise NotImplementedError
 
 def _print_uncertainty_apportioning_progress(iteration: int, total: int, seconds_elapsed: float, seconds_remaining: float):
     # Adapted from https://stackoverflow.com/questions/3173320/text-progress-bar-in-terminal-with-block-characters
