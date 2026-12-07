@@ -16,7 +16,7 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
                        impact_category: ImpactCategoryTuple,
                        max_depth: int) -> pd.DataFrame:
     """
-    [...]
+    Calculate the contributions tree for a given activity and impact category.
 
     Parameters
     ----------
@@ -33,9 +33,18 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
     Returns
     -------
     contributions_tree: pd.DataFrame
-        Contributions tree in the form of a pandas DataFrame. Each contribution is a row and the columns are [...].
+        Contributions tree in the form of a pandas DataFrame. Each contribution is a row and the columns are
+        - activity_name: name of the activity whose contribution is assessed;
+        - activity_location: location of the activity whose contribution is assessed;
+        - parent_name: name of the parent of the activity whose contribution is assessed;
+        - parent_location: location of the parent of the activity whose contribution is assessed;
+        - depth: the activity for which the contributions tree is realized sits at depth=0. All of its children are at
+        depth=1, and the children of the children at depth=2, etc.;
+        - amount: amount of the activity required to fulfill the amount for the target activity;
+        - unit: unit in which the amount is given;
+        - score: score for the target impact category;
+        - contribution: how much the child activity contributes to the overall score.
     """
-    # TODO: Enforce ordering of contributions same as openLCA?
     # implementation adapted from https://github.com/brightway-lca/brightway2/blob/master/notebooks/Contribution%20analysis%20and%20comparison.ipynb
 
     # First generate list of all activities down to max_depth, so that we can compute the df_scores all at once. This saves a lot of time.
@@ -104,7 +113,10 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
                        impact_category: ImpactCategoryTuple,
                        max_depth: int) -> pd.DataFrame:
     """
-    [...]
+    Calculate the grouped contributions for a given activity and impact category. Each exchange can be assigned a group
+     (either specify in the imported spreadsheet or the attribute "group" of the exchange). This function sums up the
+     contributions of all exchanges belonging in a group. This allows performing an analysis of the contribution of
+     different life cycle phases or different categories of exchanges.
 
     Parameters
     ----------
@@ -121,9 +133,11 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
     Returns
     -------
     grouped_contributions: pd.DataFrame
-        Grouped contributions in the form of a pandas DataFrame. Each group is a row and the columns are [...].
+        Grouped contributions in the form of a pandas DataFrame. Each group is a row and the columns are
+        - group: name of the group whose contribution is assessed;
+        - score: score for the target impact category;
+        - contribution: how much the group contributes to the overall score.
     """
-    # TODO: Enforce ordering of contributions?
     # implementation adapted from https://github.com/brightway-lca/brightway2/blob/master/notebooks/Contribution%20analysis%20and%20comparison.ipynb
 
     # First generate list of all activities down to max_depth, so that we can compute the df_scores all at once. This saves a lot of time.
