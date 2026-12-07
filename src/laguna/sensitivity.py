@@ -355,10 +355,14 @@ def uncertainty_apportioning(activities: List[bd.backends.proxies.Activity],
                                                        print_to_console=method.print_to_console,
                                                        seed=method.seed, )
                 df = pd.DataFrame(
-                    data=np.stack([salib_Si["delta"], salib_Si["delta_conf"], salib_Si["S1"],
-                                   salib_Si["S1_conf"]], axis=-1),
-                    columns=["delta", "delta_conf", "S1", "S1_conf"])
-                df["delta_rank"] = df["delta"].rank(ascending=False)
+                    data=np.stack([salib_Si["delta_balanced"], salib_Si["delta_balanced_conf"],
+                                   salib_Si["delta_raw"], salib_Si["delta_raw_conf"], salib_Si["delta_step"],
+                                   salib_Si["delta_step_conf"], salib_Si["S1"], salib_Si["S1_conf"]], axis=-1),
+                    columns=["delta_balanced", "delta_balanced_conf", "delta_raw", "delta_raw_conf", "delta_step",
+                             "delta_step_conf","S1", "S1_conf"])
+                df["delta_balanced_rank"] = df["delta_balanced"].rank(ascending=False)
+                df["delta_raw_rank"] = df["delta_raw"].rank(ascending=False)
+                df["delta_step_rank"] = df["delta_step"].rank(ascending=False)
                 df["S1_rank"] = df["S1"].rank(ascending=False)
             elif isinstance(method, SobolLi2016Method):
                 data = []
