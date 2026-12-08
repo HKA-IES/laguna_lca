@@ -127,6 +127,9 @@ def run_monte_carlo(activities: List[bd.backends.proxies.Activity],
     df_scores_background.reset_index(drop=True, inplace=True)
     df_scores.reset_index(drop=True, inplace=True)
 
+    if not background_contributions:
+        df_scores_background = None
+
     return df_scores, df_scores_background, df_parameters
 
 def discernibility_analysis(df_scores: pd.DataFrame) -> pd.DataFrame:
