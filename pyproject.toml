@@ -25,7 +25,7 @@ dependencies = [
     "xgboost",
     "shap",
 ]
-license = {file = "LICENSE"}
+license = "MIT"
 
 [project.optional-dependencies]
 test = [
