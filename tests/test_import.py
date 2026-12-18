@@ -12,14 +12,14 @@ import stats_arrays
 import numpy as np
 
 # import your own module
-from laguna import import_foreground, copy_ecoinvent_activity, reset_foreground, activity_string
+from laguna import import_foreground, copy_ecoinvent_activity, reset_foreground, get_parameter
 from setup_bw_project import setup_brightway
 
 class TestImport:
 
 
     def test_import_foreground(self):
-        activities = import_foreground("test_import_foreground.ods",
+        activities = import_foreground("tests/test_import_foreground.ods",
                                        "ciroth2016")
 
         fruit_salad = bd.get_activity(name="fruit salad production", location="DE")
@@ -284,7 +284,6 @@ class TestImport:
                 else:
                     assert actual_parameters[e_param["name"]][key] == value
 
-    # TODO: Write better tests
     def test_copy_ecoinvent_activity(self):
         activity = bd.get_activity(name="transport, freight, train, diesel",
                                    location="CN")
@@ -382,34 +381,31 @@ class TestImport:
                                    location="GLO")
         activity_copy = copy_ecoinvent_activity(activity)
 
-        # TODO: Check contents
+        for exc in activity_copy.technosphere():
+            p_data_quality = get_parameter(f"exc_{exc.id}_data_quality")
+            assert p_data_quality.dict["uncertainty"]["uncertainty_type"] == stats_arrays.NoUncertainty.id
 
     def test_copy_ecoinvent_activity_negative_scale(self):
         """
-        Ensure that no negative scale is created.
+        No error when encountering a null or negative scale.
         """
         activity = bd.get_activity(name="board, softwood, raw, kiln drying to u=10%",
                                    location="CA-QC")
         activity_copy = copy_ecoinvent_activity(activity)
 
-        # TODO: Check contents
-
     def test_copy_ecoinvent_activity_normal_uncertainty(self):
         """
-        Ensure that no negative scale is created.
+        No error when encountering a normal uncertainty.
         """
         activity = bd.get_activity(name="pea production, organic, hill region",
                                    location="CH")
         activity_copy = copy_ecoinvent_activity(activity)
-
-        # TODO: Check contents
 
     def test_copy_ecoinvent_activity_edge_case_1(self):
         activity = bd.get_activity(name="petroleum and gas production, offshore",
                                    location="IN",
                                    product="natural gas, high pressure")
         activity_copy = copy_ecoinvent_activity(activity)
-        # TODO: problem is scale for exchange bGas, natural (is null)
 
     def test_copy_ecoinvent_activity_edge_case_2(self):
         activity = bd.get_activity(name="treatment of waste reinforced plasterboard, sorting plant",
@@ -417,15 +413,11 @@ class TestImport:
                                    product="waste reinforced plasterboard")
         activity_copy = copy_ecoinvent_activity(activity)
 
-        # TODO: problem is scale for exchange ?? (is null)
-
     def test_copy_ecoinvent_activity_edge_case_3(self):
         activity = bd.get_activity(name="treatment of waste polyurethane, municipal incineration",
                                    location="GLO",
                                    product="waste polyurethane")
         activity_copy = copy_ecoinvent_activity(activity)
-
-        # TODO: problem is scale for exchange ?? (is null)
 
     def test_copy_ecoinvent_activity_edge_case_4(self):
         activity = bd.get_activity(name="treatment of sewage sludge, 70% water, WWT-SLF, cake from sorting of waste plastic, municipal incineration",
@@ -433,10 +425,8 @@ class TestImport:
                                    product="electricity, for reuse in municipal waste incineration only")
         activity_copy = copy_ecoinvent_activity(activity)
 
-        # TODO: no valid biosphere flow
-
     def test_reset_foreground(self):
-        activities = import_foreground("test_import_foreground.ods",
+        activities = import_foreground("tests/test_import_foreground.ods",
                                        "ciroth2016")
 
         _ = bd.get_activity(name=activities[0]["name"])

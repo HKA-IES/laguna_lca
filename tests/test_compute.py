@@ -8,7 +8,7 @@ from bw2data.parameters import ProjectParameter
 import pytest
 
 # import your own module
-from laguna import calculate_scores, activity_string
+from laguna import calculate_scores, get_activity_string
 from setup_bw_project import setup_brightway, imported_activities
 
 class TestCompute:
@@ -28,15 +28,15 @@ class TestCompute:
         # Expected length
         assert len(df_scores) == len(activities) * len(impact_categories)
         assert set(df_scores.columns) == {"activity", "impact_category", "value"}
-        assert set(df_scores["activity"].unique()) == {activity_string(act) for act in activities}
+        assert set(df_scores["activity"].unique()) == {get_activity_string(act) for act in activities}
         assert set(df_scores["impact_category"].unique()) == {str(ic) for ic in impact_categories}
 
         assert len(df_parameters) == len(ProjectParameter.select())
         assert set(df_parameters.columns) == {"parameter", "type", "value"}
 
         # Scores differ from one activity to the other
-        df_scores_act_0 = df_scores[df_scores["activity"] == activity_string(activities[0])]
-        df_scores_act_1 = df_scores[df_scores["activity"] == activity_string(activities[1])]
+        df_scores_act_0 = df_scores[df_scores["activity"] == get_activity_string(activities[0])]
+        df_scores_act_1 = df_scores[df_scores["activity"] == get_activity_string(activities[1])]
         assert not df_scores_act_0.equals(df_scores_act_1)
 
         # Scores differ from one impact category to the other

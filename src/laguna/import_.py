@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 
 # import built-in module
-from typing import Tuple, List, Dict
+from typing import Tuple, List, Dict, Literal
 import ast
 import itertools
 from copy import deepcopy
-import math
 
 # import third-party modules
 import bw2data as bd
@@ -35,11 +34,34 @@ UNCERTAINTY_TYPES_MAP = {"Undefined": stats_arrays.UndefinedUncertainty.id,
                          "Generalized Extreme Value": stats_arrays.GeneralizedExtremeValueUncertainty.id,
                          "Student's T": stats_arrays.StudentsTUncertainty.id,}
 
-# TODO: create function to export activity to a spreadsheet (!!!!)
-
 def import_foreground(file_path: str,
-                      data_quality_system: str,
+                      data_quality_system: Literal["ecoinvent3", "ciroth2016"],
                       foreground_db_name: str = "foreground") -> List[bd.backends.proxies.Activity]:
+    """
+    Import a foreground model that is defined in a spreadsheet. New activities and user-specified parameters are
+    created. The amount of each exchange is characterized by three parameters which are automatically created:
+    - exc_ZZZ_data_quality: lognormal distribution parametrized according to the data quality score.
+    - exc_ZZZ_activity_fit: lognormal distribution parametrized according to the activity fit.
+    - exc_ZZZ_amount: user-defined formula for the amount. Can be a single value, a formula, or an uncertainty
+    distribution.
+    where ZZZ is the exchange ID.
+
+    See tests/test_import_foreground.ods for the structure of the spreadsheet.
+
+    Parameters
+    ----------
+    file_path: str
+        Path to the spreadsheet file where the foreground is defined. Supports all types supported by pyexcel.
+    data_quality_system: Literal["ecoinvent3", "ciroth2016"]
+        The data quality system to use for the Pedigree matrix.
+    foreground_db_name: str = "foreground"
+        Name of the foreground database. By default "foreground".
+
+    Returns
+    -------
+    activities: List[bd.backends.proxies.Activity]
+        List of activities which were created.
+    """
 
     foreground_db = bd.Database(foreground_db_name)
     foreground_db.register()
@@ -191,6 +213,30 @@ def import_foreground(file_path: str,
 
 def copy_ecoinvent_activity(activity: bd.backends.proxies.Activity,
                       foreground_db_name: str = "foreground") -> bd.backends.proxies.Activity:
+    """
+    Copy an activity from the ecoinvent database so that all required parameters are defined, like what is done in
+    import_foreground for foreground models.
+
+    The amount of each exchange is characterized by three parameters which are automatically created:
+    - exc_ZZZ_data_quality: lognormal distribution parametrized according to the data quality score.
+    - exc_ZZZ_activity_fit: lognormal distribution parametrized according to the activity fit.
+    - exc_ZZZ_amount: user-defined formula for the amount. Can be a single value, a formula, or an uncertainty
+    distribution.
+    where ZZZ is the exchange ID.
+
+    Parameters
+    ----------
+    activity: bd.backends.proxies.Activity
+        Activity to copy.
+    foreground_db_name: str = "foreground"
+        Name of the foreground database. By default "foreground".
+
+    Returns
+    -------
+    activity_copy: bd.backends.proxies.Activity
+        Copied activity.
+
+    """
     foreground_db = bd.Database(foreground_db_name)
 
     new_act_data = {key: value for key, value in activity.items()
@@ -255,6 +301,15 @@ def copy_ecoinvent_activity(activity: bd.backends.proxies.Activity,
     return new_act
 
 def reset_foreground(foreground_db: str = "foreground"):
+    """
+    The foreground consists of many parameters as well as a foreground database. This function cleans the database and
+    removes the associated parameters for a clean start.
+
+    Parameters
+    ----------
+    foreground_db: str = "foreground"
+        Name to use for the foreground database. By default "foreground".
+    """
     try:
         del bd.databases[foreground_db]
     except KeyError:
@@ -274,6 +329,11 @@ def apply_openlca_preprocessing_to_ecoinvent(ecoinvent_db_name: str):
     - geometric sigma for log-normal uncertainty in exchanges are capped at 4.
 
     See https://www.openlca.org/ecoinvent-3-11-available-for-openlca/.
+
+    Parameters
+    ----------
+    ecoinvent_db_name: str
+        Name of the ecoinvent database which should be "cleaned". It should already have been imported in the project.
     """
     db_ei = bd.Database(ecoinvent_db_name)
     n_activities = len(db_ei)
@@ -293,7 +353,7 @@ def apply_openlca_preprocessing_to_ecoinvent(ecoinvent_db_name: str):
                 exc.save()
 
 def _uncertainty_from_pedigree(pedigree: Tuple[int, int, int, int, int],
-                               data_quality_system: str = "ecoinvent3") -> Dict[str, float]:
+                               data_quality_system: Literal["ecoinvent3", "ciroth2016"]) -> Dict[str, float]:
     """
     data_quality_system one of "ecoinvent3" (https://support.ecoinvent.org/uncertainties) or "ciroth2016" (factors from [1] with n.a. set to 25 like in openLCA).
 

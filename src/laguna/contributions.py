@@ -8,7 +8,7 @@ import bw2data as bd
 import pandas as pd
 
 # import your own module
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 from .compute import calculate_scores
 
 def contributions_tree(activity: bd.backends.proxies.Activity,
@@ -16,7 +16,7 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
                        impact_category: ImpactCategoryTuple,
                        max_depth: int) -> pd.DataFrame:
     """
-    [...]
+    Calculate the contributions tree for a given activity and impact category.
 
     Parameters
     ----------
@@ -33,9 +33,18 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
     Returns
     -------
     contributions_tree: pd.DataFrame
-        Contributions tree in the form of a pandas DataFrame. Each contribution is a row and the columns are [...].
+        Contributions tree in the form of a pandas DataFrame. Each contribution is a row and the columns are
+        - activity_name: name of the activity whose contribution is assessed;
+        - activity_location: location of the activity whose contribution is assessed;
+        - parent_name: name of the parent of the activity whose contribution is assessed;
+        - parent_location: location of the parent of the activity whose contribution is assessed;
+        - depth: the activity for which the contributions tree is realized sits at depth=0. All of its children are at
+        depth=1, and the children of the children at depth=2, etc.;
+        - amount: amount of the activity required to fulfill the amount for the target activity;
+        - unit: unit in which the amount is given;
+        - score: score for the target impact category;
+        - contribution: how much the child activity contributes to the overall score.
     """
-    # TODO: Enforce ordering of contributions same as openLCA?
     # implementation adapted from https://github.com/brightway-lca/brightway2/blob/master/notebooks/Contribution%20analysis%20and%20comparison.ipynb
 
     # First generate list of all activities down to max_depth, so that we can compute the df_scores all at once. This saves a lot of time.
@@ -65,7 +74,7 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
             return []
         contributions = []
 
-        criteria = (df_scores["activity"] == activity_string(act)) & (df_scores["impact_category"] == str(impact_category))
+        criteria = (df_scores["activity"] == get_activity_string(act)) & (df_scores["impact_category"] == str(impact_category))
         score = df_scores[criteria]["value"].values[0]
         if parent_act is None:
             contributions.append({"activity_name": act["name"],
@@ -93,7 +102,7 @@ def contributions_tree(activity: bd.backends.proxies.Activity,
 
     contributions = get_contributions(None, activity, amount, 0, max_depth)
     df = pd.DataFrame(contributions)
-    criteria = (df_scores["activity"] == activity_string(activity)) & (df_scores["impact_category"] == str(impact_category))
+    criteria = (df_scores["activity"] == get_activity_string(activity)) & (df_scores["impact_category"] == str(impact_category))
     total_score = amount * df_scores[criteria]["value"].values[0]
     df["contribution"] = df["score"] / total_score
 
@@ -104,7 +113,10 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
                        impact_category: ImpactCategoryTuple,
                        max_depth: int) -> pd.DataFrame:
     """
-    [...]
+    Calculate the grouped contributions for a given activity and impact category. Each exchange can be assigned a group
+     (either specify in the imported spreadsheet or the attribute "group" of the exchange). This function sums up the
+     contributions of all exchanges belonging in a group. This allows performing an analysis of the contribution of
+     different life cycle phases or different categories of exchanges.
 
     Parameters
     ----------
@@ -121,9 +133,11 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
     Returns
     -------
     grouped_contributions: pd.DataFrame
-        Grouped contributions in the form of a pandas DataFrame. Each group is a row and the columns are [...].
+        Grouped contributions in the form of a pandas DataFrame. Each group is a row and the columns are
+        - group: name of the group whose contribution is assessed;
+        - score: score for the target impact category;
+        - contribution: how much the group contributes to the overall score.
     """
-    # TODO: Enforce ordering of contributions?
     # implementation adapted from https://github.com/brightway-lca/brightway2/blob/master/notebooks/Contribution%20analysis%20and%20comparison.ipynb
 
     # First generate list of all activities down to max_depth, so that we can compute the df_scores all at once. This saves a lot of time.
@@ -163,7 +177,7 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
                 if exc_production_amount < 0:
                     exc_amount *= -1
 
-                criteria = (df_scores["activity"] == activity_string(exc.input)) & (df_scores["impact_category"] == str(impact_category))
+                criteria = (df_scores["activity"] == get_activity_string(exc.input)) & (df_scores["impact_category"] == str(impact_category))
                 score = df_scores[criteria]["value"].values[0]
                 try:
                     # grouped_contributions[exc["group"]] += lca.df_scores[impact_category, str(exc.input.id)]*amount*exc_amount/abs(production_amount)
@@ -182,7 +196,7 @@ def grouped_contributions(activity: bd.backends.proxies.Activity,
 
     grouped_contributions = get_contributions(activity, amount, max_depth)
     df = pd.DataFrame(list(grouped_contributions.items()), columns=["group", "score"])
-    criteria = (df_scores["activity"] == activity_string(activity)) & (df_scores["impact_category"] == str(impact_category))
+    criteria = (df_scores["activity"] == get_activity_string(activity)) & (df_scores["impact_category"] == str(impact_category))
     total_score = amount * df_scores[criteria]["value"].values[0]
     df["contribution"] = df["score"] / total_score
 

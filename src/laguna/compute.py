@@ -5,13 +5,13 @@ from typing import Tuple, List, Dict
 
 # import third-party modules
 import bw2data as bd
-from bw2data.parameters import ProjectParameter, ActivityParameter, Group
+from bw2data.parameters import ProjectParameter, Group
 import bw2calc as bc
 import stats_arrays
 import pandas as pd
 
 # import your own module
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 
 
 def calculate_scores(activities: List[bd.backends.proxies.Activity],
@@ -26,6 +26,25 @@ def calculate_scores(activities: List[bd.backends.proxies.Activity],
     If parameters are not specified, all parameters are sampled from their distribution
     (use_parameters_distributions=True) or set to their default values.
 
+    Parameters
+    ----------
+    activities : List[bd.backends.proxies.Activity]
+        List of activities to compute scores for.
+    impact_categories : List[bd.backends.proxies.ImpactCategoryTuple]
+        List of impact categories to compute scores for.
+    parameters : Dict[str, float]
+        List of parameters and their values to use.
+    use_exchange_distributions : bool
+        If True, sample the exchange values from their uncertainty distributions.
+    use_parameters_distributions : bool
+        If True, sample the parameter values from their uncertainty distributions.
+
+    Returns
+    -------
+    scores: pd.DataFrame
+        Scores for all activities and impact categories.
+    Parameters: pd.DataFrame
+        Values of the parameters used to calculate the scores.
     """
     if len(activities) == 0:
         raise ValueError("No activities provided")
@@ -87,7 +106,7 @@ def calculate_scores(activities: List[bd.backends.proxies.Activity],
     scores = []
     for act in activities:
         for ic in impact_categories:
-            scores.append({"activity": activity_string(act),
+            scores.append({"activity": get_activity_string(act),
                            "impact_category": str(ic),
                            "value": lca_scores[ic, str(act.id)]})
     df_scores = pd.DataFrame(scores)

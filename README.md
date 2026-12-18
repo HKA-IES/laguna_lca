@@ -1,6 +1,6 @@
 # LAGUNA: Leveraging AGgregated rankings from Uncertainty Apportioning to accelerate life cycle inventory data collection
 
-![Python](https://img.shields.io/badge/python-3.12|3.13-blue.svg)
+![Python](https://img.shields.io/badge/python-3.12|3.13|3.14-blue.svg)
 
 This package implements the LAGUNA method, which leverages uncertainty apportioning to accelerate life cycle inventory 
 data collection. Specifically, a foreground database is defined in a spreadhsheet and imported using the package. Then, 
@@ -12,7 +12,7 @@ which can be used to determine which input factors to refine in priority.
 This package is introduced in a scientific article currently being reviewed.
 
 ## Requirements
-- Python 3.12, 3.13
+- Python 3.12, 3.13, 3.14
 - brightway25
 - numpy
 - pyexcel
@@ -31,12 +31,11 @@ pip install git+https://github.com/HKA-IES/laguna_lca
 Examples will be added shortly.
 
 ## Development
-Please note that the goal of this package is not to offer a general framework 
-for LCA. It was built around the needs of Jonathan Larochelle for his dissertation and is designed
-for this specific use-case.
+Please do not hesitate to report bugs and suggest changes or new features. Code contributions are welcome if they have 
+been discussed beforehand.
 
-Please do not hesitate to submit issues if you have found bugs or if the
-documentation is unclear.
+The main goal of this package is to facilitate uncertainty apportioning for Life Cycle Assessment. All new features 
+should therefore relate to this goal.
 
 ## License
 This project is licensed under the MIT License.

@@ -8,7 +8,7 @@ from bw2data.parameters import ProjectParameter
 import pandas as pd
 
 # import your own module
-from laguna import run_monte_carlo, discernibility_analysis, activity_string
+from laguna import run_monte_carlo, discernibility_analysis, get_activity_string
 from setup_bw_project import imported_activities, setup_brightway
 
 class TestMonteCarlo:
@@ -41,7 +41,7 @@ class TestMonteCarlo:
         # Validation of df_scores
         assert len(df_scores) == len(activities) * len(impact_categories)
         assert set(df_scores.columns) == {"activity", "impact_category", "values"}
-        assert set(df_scores["activity"].unique()) == {activity_string(act) for act in activities}
+        assert set(df_scores["activity"].unique()) == {get_activity_string(act) for act in activities}
         assert set(df_scores["impact_category"].unique()) == {str(ic) for ic in impact_categories}
         assert len(df_scores["values"][0]) == n_iterations
 
@@ -49,8 +49,8 @@ class TestMonteCarlo:
         assert df_scores["values"][0][0] != df_scores["values"][0][1]
 
         # Values differ from one activity to the other
-        df_scores_act_0 = df_scores[df_scores["activity"] == activity_string(activities[0])]
-        df_scores_act_1 = df_scores[df_scores["activity"] == activity_string(activities[1])]
+        df_scores_act_0 = df_scores[df_scores["activity"] == get_activity_string(activities[0])]
+        df_scores_act_1 = df_scores[df_scores["activity"] == get_activity_string(activities[1])]
         assert not df_scores_act_0.equals(df_scores_act_1)
 
         # Values differ from one impact category to the other
@@ -61,7 +61,7 @@ class TestMonteCarlo:
         # Validation of df_scores_background
         assert len(df_scores_background) == len(background_activities) * len(impact_categories)
         assert set(df_scores_background.columns) == {"activity", "impact_category", "values"}
-        assert set(df_scores_background["activity"].unique()) == {activity_string(act) for act in background_activities}
+        assert set(df_scores_background["activity"].unique()) == {get_activity_string(act) for act in background_activities}
         assert set(df_scores_background["impact_category"].unique()) == {str(ic) for ic in impact_categories}
         assert len(df_scores_background["values"][0]) == n_iterations
 
@@ -69,8 +69,8 @@ class TestMonteCarlo:
         assert df_scores_background["values"][0][0] != df_scores_background["values"][0][1]
 
         # Values differ from one activity to the other
-        df_scores_background_act_0 = df_scores_background[df_scores_background["activity"] == activity_string(background_activities[0])]
-        df_scores_background_act_1 = df_scores_background[df_scores_background["activity"] == activity_string(background_activities[1])]
+        df_scores_background_act_0 = df_scores_background[df_scores_background["activity"] == get_activity_string(background_activities[0])]
+        df_scores_background_act_1 = df_scores_background[df_scores_background["activity"] == get_activity_string(background_activities[1])]
         assert not df_scores_background_act_0.equals(df_scores_background_act_1)
 
         # Values differ from one impact category to the other

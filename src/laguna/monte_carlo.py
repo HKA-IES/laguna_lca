@@ -13,17 +13,43 @@ import stats_arrays
 
 # import your own module
 from .compute import calculate_scores
-from .types import ImpactCategoryTuple, activity_string
+from .utils import ImpactCategoryTuple, get_activity_string
 
 
-# TODO: support providing arrays of parameters (for use with Saltelli sampling, for example)
 def run_monte_carlo(activities: List[bd.backends.proxies.Activity],
                     impact_categories: List[ImpactCategoryTuple],
                     n_iterations: int,
                     foreground_db_name: str = "foreground",
                     progress_bar: bool = True,
                     background_contributions: bool = True) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    # TODO: Handle n_jobs > 1
+    """
+    Perform Monte-Carlo simulation on the specified activities and for the specified impact categories.
+
+    Parameters
+    ----------
+    activities: List[bd.backends.proxies.Activity]
+        List of activities.
+    impact_categories: List[ImpactCategoryTuple]
+        List of impact categories.
+    n_iterations: int
+        Number of Monte-Carlo iterations.
+    foreground_db_name: str = "foreground"
+        Name of the foreground database, by default "foreground".
+    progress_bar: bool = True
+        If True, displays a progress bar with rudimentary estimate of time left.
+    background_contributions: bool = True
+        If True, additionally returns the Monte-Carlo results for all background processes.
+
+    Returns
+    -------
+    scores: pd.DataFrame
+        Scores for all activities, impact categories, and Monte-Carlo iterations.
+    df_scores_background: pd.DataFrame
+        Scores for all background activities, impact categories, and Monte-Carlo iterations.
+        Left empty if background_contributions=False.
+    df_parameters: pd.DataFrame
+        Values for all parameters for each Monte-Carlo iteration.
+    """
     n_iterations = int(n_iterations)
     if n_iterations < 1:
         raise ValueError("n_iterations must be greater than 0.")
@@ -92,8 +118,8 @@ def run_monte_carlo(activities: List[bd.backends.proxies.Activity],
             _print_monte_carlo_progress(i, n_iterations, elapsed, remaining)
 
     # Separate background activities from target activities
-    activities_rows_idx = df_scores["activity"].isin([activity_string(act) for act in activities])
-    background_activities_rows_idx = df_scores["activity"].isin([activity_string(act) for act in background_activities])
+    activities_rows_idx = df_scores["activity"].isin([get_activity_string(act) for act in activities])
+    background_activities_rows_idx = df_scores["activity"].isin([get_activity_string(act) for act in background_activities])
 
     df_scores_background = df_scores.iloc[background_activities_rows_idx].copy()
     df_scores = df_scores.iloc[activities_rows_idx].copy()
@@ -101,9 +127,29 @@ def run_monte_carlo(activities: List[bd.backends.proxies.Activity],
     df_scores_background.reset_index(drop=True, inplace=True)
     df_scores.reset_index(drop=True, inplace=True)
 
+    if not background_contributions:
+        df_scores_background = None
+
     return df_scores, df_scores_background, df_parameters
 
 def discernibility_analysis(df_scores: pd.DataFrame) -> pd.DataFrame:
+    """
+    Performs a discernibility analysis on Monte-Carlo simulation results. The discernibility analysis is performed for
+    every pair of activities in the scores DataFrame.
+
+    Reference: Heijungs, R., & Kleijn, R. (2001). Numerical approaches towards life cycle interpretation five examples. The International Journal of Life Cycle Assessment, 6(3), 141–148. https://doi.org/10.1007/BF02978732
+
+    Parameters
+    ----------
+    df_scores: pd.DataFrame
+        Scores DataFrame outputted by run_monte_carlo().
+
+    Returns
+    -------
+    results: pd.DataFrame
+        Results of the discernibility analysis for every pair of activities and impact category.
+
+    """
     activities = list(df_scores["activity"].unique())
     if len(activities) < 2:
         raise ValueError("scores must contain scores for at least two activities.")
